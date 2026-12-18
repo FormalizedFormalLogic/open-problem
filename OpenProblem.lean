@@ -18,7 +18,7 @@ namespace OpenProblem
 /--
 `open_problem Name binders := p` declares the proposition `p` as an open problem: it is
 `def Name binders : Prop := p`, recorded as an open problem of the library. The docstring is
-mandatory; it asks the problem as a question and cites its source.
+mandatory; it asks the problem as a question.
 -/
 syntax (name := openProblem) declModifiers
   group("open_problem " declId (ppSpace bracketedBinder)* " := " term) : command
@@ -31,7 +31,7 @@ def elabOpenProblem : CommandElab := fun stx => do
   let binders : TSyntaxArray ``Parser.Term.bracketedBinder := stx[1][2].getArgs.map (⟨·⟩)
   let body : Term := ⟨stx[1][4]⟩
   if mods.raw[0].isNone then
-    throwErrorAt declId "an open problem needs a docstring stating it and citing its source"
+    throwErrorAt declId "an open problem needs a docstring stating it"
   elabCommand <| ← `($mods:declModifiers def $declId $binders* : Prop := $body)
   let name ← liftTermElabM <| realizeGlobalConstNoOverload declId.raw[0]
   openProblemAttr.setTag name

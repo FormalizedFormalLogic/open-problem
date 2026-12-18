@@ -7,12 +7,8 @@
       "path": "TestLib/Basic.lean",
       "line": 13,
       "url": "https://github.com/me/my-lib/blob/REVISION/TestLib/Basic.lean#L13",
-      "description": "Is every even number from `4` on a sum of two numbers\nsatisfying `P`?",
-      "citations": [
-        { "key": "Gol42", "locator": null },
-        { "key": "HL23", "locator": "§1, Conjecture A" }
-      ],
-      "source": "open_problem goldbach (P : Nat → Prop) :=\n  ∀ n, 4 ≤ n → n % 2 = 0 →\n    ∃ p q, P p ∧ P q ∧ n = p + q"
+      "source": "open_problem goldbach (P : Nat → Prop) :=\n  ∀ n, 4 ≤ n → n % 2 = 0 →\n    ∃ p q, P p ∧ P q ∧ n = p + q",
+      "docstring": "Is every even number from `4` on a sum of two numbers\nsatisfying `P`?\n\n- [Gol42]\n- [HL23, §1, Conjecture A]"
     },
     {
       "name": "TestLib.infinitude",
@@ -20,9 +16,8 @@
       "path": "TestLib/Basic.lean",
       "line": 24,
       "url": "https://github.com/me/my-lib/blob/REVISION/TestLib/Basic.lean#L24",
-      "description": "Are there infinitely many of them?",
-      "citations": [],
-      "source": "open_problem infinitude := ∀ n : Nat, ∃ p, n < p"
+      "source": "open_problem infinitude := ∀ n : Nat, ∃ p, n < p",
+      "docstring": "Are there infinitely many of them?"
     }
   ]
 }

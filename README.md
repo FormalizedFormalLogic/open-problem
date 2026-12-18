@@ -19,11 +19,7 @@ rev = "v4.37.0"
 ```lean
 import OpenProblem
 
-/--
-Is every even number from `4` on a sum of two primes?
-
-- [HL23, §1, Conjecture A]
--/
+/-- Is every even number from `4` on a sum of two primes? -/
 open_problem goldbach := ∀ n, 4 ≤ n → Even n → ∃ p q, p.Prime ∧ q.Prime ∧ n = p + q
 
 theorem conditional (h : goldbach) : … := …
@@ -65,16 +61,15 @@ root of the package, which has to be the root of the repository for the source l
       "path": "MyLib/Goldbach.lean",
       "line": 5,
       "url": "https://github.com/me/my-lib/blob/<commit>/MyLib/Goldbach.lean#L5",
-      "description": "Is every even number from `4` on a sum of two primes?",
-      "citations": [{ "key": "HL23", "locator": "§1, Conjecture A" }],
+      "docstring": "Is every even number from `4` on a sum of two primes?",
       "source": "open_problem goldbach := …"
     }
   ]
 }
 ```
 
-`citations` holds the last lines of the docstring of the form `- [key]` or `- [key, locator]`, and
-`description` the rest of it.
+`docstring` is the docstring as written; whatever conventions it follows, such as citations, are for
+the reader of the list to interpret.
 
 ## Versions
 
