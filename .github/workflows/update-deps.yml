@@ -1,6 +1,6 @@
 name: Update deps
 
-# Every six hours (and on demand) `main` is moved to the newest Lean release, release candidates
+# Every six hours (and on demand) `main` is moved to the highest Lean release, release candidates
 # included, on a single long-lived branch behind one pull request labelled `update-deps`. Only the
 # pins move: whatever the new toolchain breaks is fixed by hand inside that same pull request.
 #
@@ -8,6 +8,8 @@ name: Update deps
 # branch and the pull request belong to the `ffl-automaton` GitHub App instead: the organization
 # variable `BOT_APP_ID` and the secret `BOT_APP_PRIVATE_KEY` (contents and pull requests: write;
 # issues: write, for the label). The App has to be installed on this repository.
+#
+# The pull request is set to auto-merge (squash): it lands as soon as the required check passes.
 on:
   schedule:
     - cron: '23 */6 * * *'
@@ -80,15 +82,17 @@ jobs:
             git switch --force-create "$BRANCH" origin/main
           fi
 
-      # `/releases` lists every release newest-first by `created_at`, prereleases included, so a
-      # release candidate is picked up as soon as it ships.
+      # The highest version, release candidates included, and not the latest to ship: a patch of an
+      # older minor version may come out after a release candidate of the next one. `sort -V` orders
+      # `~` before the end of the string, so that `v4.38.0-rc1` comes before `v4.38.0`.
       - name: Resolve the release
         id: lean
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token || github.token }}
         run: |
           set -euo pipefail
-          lean=$(gh api repos/leanprover/lean4/releases --jq '.[0].tag_name')
+          lean=$(gh api repos/leanprover/lean4/releases --jq '.[] | select(.draft | not) | .tag_name' \
+            | sed 's/-/~/' | sort -V | tail -n 1 | sed 's/~/-/')
           old=$(cut -d: -f2 < lean-toolchain)
           echo "lean=$lean" >> "$GITHUB_OUTPUT"
           echo "old=$old" >> "$GITHUB_OUTPUT"
@@ -98,7 +102,7 @@ jobs:
             exit 0
           fi
           echo "stale=true" >> "$GITHUB_OUTPUT"
-          echo "the branch is on $old; the newest release is $lean"
+          echo "the branch is on $old; the highest release is $lean"
 
       # lean4-cli tags every `x.y.0` and nothing else, so a Lean patch release keeps the `x.y.0`
       # tag. `lake update` never lowers the toolchain, so the newer `lean-toolchain` written
@@ -113,8 +117,8 @@ jobs:
           exists() { git ls-remote --exit-code --tags "$CLI" "refs/tags/$1" >/dev/null 2>&1; }
           if exists "$LEAN"; then
             tag=$LEAN
-          elif exists "v${LEAN%.*}.0"; then
-            tag="v${LEAN%.*}.0"
+          elif exists "${LEAN%.*}.0"; then
+            tag="${LEAN%.*}.0"
           else
             echo "::warning::lean4-cli has no tag for $LEAN yet; leaving the pins alone"
             echo "found=false" >> "$GITHUB_OUTPUT"
@@ -211,6 +215,10 @@ jobs:
           )
           if [ -n "$PR_NUMBER" ]; then
             gh pr edit "$PR_NUMBER" --title "$title" --body "$body"
+            pr=$PR_NUMBER
           else
-            gh pr create --base main --head "$BRANCH" --label "$LABEL" --title "$title" --body "$body"
+            pr=$(gh pr create --base main --head "$BRANCH" --label "$LABEL" --title "$title" --body "$body")
           fi
+          # Merge once `main`'s required check passes. A bump the release breaks stays open until
+          # it is fixed here. Idempotent, so every run may ask again.
+          gh pr merge "$pr" --auto --squash
