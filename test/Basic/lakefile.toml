@@ -1,0 +1,17 @@
+name = "OpenProblemTestBasic"
+defaultTargets = ["TestLib", "TestDep", "TestEmpty"]
+
+# A downstream package, required by path, so the executable runs the way a user runs it.
+[[require]]
+name = "OpenProblem"
+path = "../.."
+
+[[lean_lib]]
+name = "TestLib"
+
+# A library `TestLib` imports, whose open problems are not its own.
+[[lean_lib]]
+name = "TestDep"
+
+[[lean_lib]]
+name = "TestEmpty"

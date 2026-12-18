@@ -1,0 +1,16 @@
+name = "OpenProblem"
+version = "0.1.0"
+defaultTargets = ["OpenProblem", "open_problems"]
+
+[[require]]
+name = "Cli"
+scope = "leanprover"
+version = "git#v4.37.0"
+
+[[lean_lib]]
+name = "OpenProblem"
+
+[[lean_exe]]
+name = "open_problems"
+root = "Main"
+supportInterpreter = true
